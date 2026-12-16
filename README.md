@@ -1,156 +1,50 @@
-# AI-Powered Career Recommendation System
+# AI Career Recommendation System
 
-> **Owned and Developed by [Sivarammarpu](https://github.com/sivarammarpu)**
+Pick your skills or add your CV, see which software and data jobs they lead to, and get a week by week plan for what is missing.
 
-An end-to-end AI system that recommends career roles and generates personalized learning roadmaps based on student profiles (CGPA, skills, interests, internships).
+**Live app: https://career-ai-system.streamlit.app**
 
-## 🎯 Features
-- **Job Data Collection**: Mock job scraper generating realistic job descriptions across 5 tech roles
-- **NLP Skill Extraction**: Regex-based skill extraction from job descriptions
-- **Skill-Role Mapping**: Probabilistic mapping of skills to career roles
-- **Profile Clustering**: KMeans clustering to identify student archetypes
-- **ML Role Prediction**: RandomForest classifier predicting suitable roles with confidence scores
-- **Learning Roadmap Generator**: Personalized 12-week learning paths with curated resources
-- **Interactive UI**: Streamlit-based web interface with PDF export
+![Screenshot](docs/screenshot.png)
 
-## 🚀 Quick Start
+- **Closest jobs** out of 18 software and data roles, learned from 36,413 job ads in India.
+- **What the ads ask for**: the ten skills that each role asks for most, which of them you know, the share of ads open to 0 to 1 year, the middle pay in entry ads that showed it, and the top cities.
+- **A plan of up to 12 weeks** that fits your hours. Basics come first (HTML before React), then a project, then applying. Each skill links to a guide and to videos in Telugu, Hindi, Tamil, Kannada, Malayalam or English. Download it as a PDF.
+- **CV reading** for PDF, Word and text files. The file is read in memory and not saved.
 
-### Prerequisites
-- Python 3.10+
-- Git
+## Does it work?
 
-### Installation
+The model was tested on 3,218 ads from companies that it had never seen. Given only the skills in an ad:
 
-1. **Clone the repository**:
-   ```bash
-   git clone https://github.com/sivarammarpu/ai-powered-career-recommendation-system.git
-   cd ai-powered-career-recommendation-system
-   ```
+| | Right role |
+|---|---|
+| First answer | 64% |
+| In the top three | 87% |
+| Always guessing the most common role | 11% |
 
-2. **Create virtual environment**:
-   ```bash
-   python -m venv venv
-   venv\Scripts\activate  # Windows
-   # source venv/bin/activate  # Linux/Mac
-   ```
+Full stack (21%), back end (40%) and ML engineer (46%) are the hardest, because their ads share skills with neighbouring roles. These numbers are about ads, not about how a person's career turned out.
 
-3. **Install dependencies**:
-   ```bash
-   pip install -r requirements.txt
-   ```
+## How it works
 
-4. **Run the data pipeline**:
-   ```bash
-   python run_pipeline.py
-   ```
+`research/` holds the steps: clean the ads and sort them into roles by title (`prep.py`), turn 10,000 spellings of tags into a list of skills (`engine/skills.py`, `ev.py`), then train a logistic regression and count what each role asks for (`train.py`). The app only needs the result, `engine/jobs.json` (55 KB), so it starts without training.
 
-5. **Launch the UI**:
-   ```bash
-   https://career-ai-system.streamlit.app/
-   ```
+The first version learned from made-up students and made-up ads, showed a fixed "$120k" salary and asked for a CGPA that it did not use. All of that is gone.
 
-6. **Access the application**:
-   Open your browser and navigate to `http://localhost:8501`
-
-## 📁 Project Structure
-```
-ai-powered-career-recommendation-system/
-├── data/
-│   ├── jobs/raw/          # Raw job descriptions (100 mock jobs)
-│   ├── jobs/parsed/       # Parsed and enriched job data
-│   ├── skills/            # Skill dictionary and mappings
-│   └── embeddings/        # TF-IDF vectors
-├── models/
-│   ├── best_model.pkl     # Trained RandomForest classifier
-│   ├── role_skill_matrix.csv
-│   └── kmeans_cluster_model.pkl
-├── src/
-│   ├── data_collector.py  # Job data generation
-│   ├── parser_nlp.py      # Skill extraction
-│   ├── skill_mapper.py    # Skill-role mapping
-│   ├── clustering.py      # Student clustering
-│   ├── trainer.py         # Model training
-│   └── roadmap.py         # Roadmap generation
-├── ui/
-│   └── app.py             # Streamlit UI
-├── tests/
-│   └── test_agents.py     # Unit tests
-├── deploy/
-│   ├── Dockerfile
-│   └── docker-compose.yml
-├── run_pipeline.py        # End-to-end pipeline
-└── README.md
-```
-
-## 🎓 How It Works
-
-1. **Data Collection**: Generates 100 mock job descriptions across 5 roles (Data Engineer, Data Scientist, Backend Engineer, Frontend Engineer, DevOps Engineer)
-2. **Skill Extraction**: Extracts technical skills from job descriptions using regex patterns
-3. **Role Mapping**: Computes P(skill|role) probabilities to map skills to roles
-4. **Clustering**: Groups student profiles into archetypes using KMeans
-5. **Model Training**: Trains a RandomForest classifier on 500 synthetic student profiles
-6. **Prediction**: Predicts top-3 suitable roles with confidence scores
-7. **Roadmap**: Generates personalized 12-week learning plans based on skill gaps
-
-## 🧪 Testing
-
-Run unit tests:
-```bash
-python tests/test_agents.py
-```
-
-## 🐳 Docker Deployment
+## Run it
 
 ```bash
-cd deploy
-docker-compose up
+git clone https://github.com/sivarammarpu/AI-Career-Recommendation-System
+cd AI-Career-Recommendation-System
+pip install -r requirements.txt
+streamlit run ui/app.py
 ```
 
-## 📊 Sample Output
+`python -m pytest` runs the tests.
 
-For a student with:
-- CGPA: 8.1
-- Skills: Python, SQL, Pandas, Git
-- Interests: Data Engineering, Backend
+## Limits
 
-**Recommendations**:
-1. **Data Engineer** (78% match) - Strong SQL+Python+ETL signals
-2. **Backend Engineer** (55% match) - Git + internship experience
-3. **DevOps Engineer** (35% match) - AWS cert needed
+- The ads are from 2023 and 2024. Demand and pay move, and newer tools such as LLM frameworks are asked for more now than the numbers show.
+- Few entry ads show pay (13 to 44 per role where a figure is given), so read it as a hint.
+- The hours for each skill are estimates.
+- The ads were collected with software and data searches, so jobs outside that field are not covered.
 
-**12-Week Roadmap**: Advanced SQL → ETL with Airflow → Capstone Project
-
-## 🛠️ Tech Stack
-- **ML/AI**: scikit-learn, XGBoost, pandas, numpy
-- **NLP**: Regex-based extraction (expandable to spaCy)
-- **UI**: Streamlit
-- **Visualization**: Matplotlib, Seaborn, Plotly
-- **PDF Generation**: FPDF
-- **Deployment**: Docker, Docker Compose
-
-## 📈 Future Enhancements
-- [ ] Real job scraping from Indeed/Naukri APIs
-- [ ] SHAP-based model explainability
-- [ ] Advanced NLP with spaCy EntityRuler
-- [ ] User authentication and profile persistence
-- [ ] Cloud deployment (GCP/AWS)
-- [ ] Resume parsing from PDF/DOCX
-- [ ] Integration with LinkedIn API
-
-## 👤 Author
-
-**Sivarammarpu**
-- GitHub: [@sivarammarpu](https://github.com/sivarammarpu)
-
-## 📝 License
-
-This project is owned and developed by Sivarammarpu.
-
-## 🤝 Contributing
-
-Contributions, issues, and feature requests are welcome!
-
-## ⭐ Show your support
-
-Give a ⭐️ if this project helped you!
-
+Built by [Sivaram Marpu](https://github.com/sivarammarpu). Job ads: [Naukri jobs dataset](https://huggingface.co/datasets/muhammetakkurt/naukri-jobs-dataset) by Muhammet Akkurt, CC BY-NC 4.0, so this project is for non-commercial use. Only counts and model weights are kept here, not the ads.

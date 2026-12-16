@@ -1,5 +1,16 @@
-[browser]
-gatherUsageStats = false
+[theme]
+base = "light"
+primaryColor = "#111111"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#FFF6CC"
+textColor = "#111111"
+borderColor = "#111111"
+baseRadius = "0.35rem"
+font = "Overpass:https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;700;800;900&display=swap, sans-serif"
+headingFont = "Overpass:https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;700;800;900&display=swap, sans-serif"
+
+[client]
+toolbarMode = "minimal"
 
 [server]
-headless = true
+maxUploadSize = 10
