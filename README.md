@@ -43,7 +43,7 @@ streamlit run ui/app.py
 ## Limits
 
 - The ads are from 2023 and 2024. Demand and pay move, and newer tools such as LLM frameworks are asked for more now than the numbers show.
-- Few entry ads show pay (13 to 44 per role where a figure is given), so read it as a hint.
+- Few entry ads show pay (10 to 44 per role where a figure is given), so read it as a hint.
 - The hours for each skill are estimates.
 - The ads were collected with software and data searches, so jobs outside that field are not covered.
 
